@@ -1,0 +1,10 @@
+# Hisekken MCP Firewall - dependencies
+#
+# Pure Python standard library: NO external runtime packages required.
+# Python 3.10+ (gateway.py uses @dataclass(slots=True)).
+#
+# Stdlib modules used: collections.abc, dataclasses, hashlib, hmac, json, logging, os,
+# pathlib, re, secrets, threading, time, typing (+ gc, platform, statistics in benchmark.py).
+# Tests use stdlib unittest / unittest.mock.
+#
+# This file is informational only; "pip install -r requirements.txt" installs nothing.
