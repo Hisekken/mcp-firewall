@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import threading
 import time
 from dataclasses import dataclass
@@ -114,7 +115,11 @@ def _hitl_mac(
     nonce: str,
     issued_at: int,
 ) -> str:
-    payload = f"{HITL_TOKEN_VERSION}|{caller_id}|{tool_name}|{args_digest}|{nonce}|{issued_at}".encode("utf-8")
+    payload = json.dumps(
+        [HITL_TOKEN_VERSION, caller_id, tool_name, args_digest, nonce, issued_at],
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
     return hmac.new(secret_key.encode("utf-8"), payload, hashlib.sha256).hexdigest()
 
 
@@ -163,9 +168,18 @@ def check_hitl_token(
     if len(parts) != 3 or parts[0] != HITL_TOKEN_VERSION:
         return HITL_MALFORMED
     _, ts_raw, mac = parts
-    if not (ts_raw.isascii() and ts_raw.isdigit()) or len(mac) != 64 or not mac.isascii():
+    if (
+        not ts_raw
+        or len(ts_raw) > 20
+        or not (ts_raw.isascii() and ts_raw.isdigit())
+        or len(mac) != 64
+        or not mac.isascii()
+    ):
         return HITL_MALFORMED
-    issued_at = int(ts_raw)
+    try:
+        issued_at = int(ts_raw)
+    except ValueError:
+        return HITL_MALFORMED
     ttl = float(ttl_seconds)
     if ttl <= 0:
         return HITL_EXPIRED

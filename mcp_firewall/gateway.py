@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import secrets
 import threading
@@ -39,13 +40,13 @@ _EPHEMERAL_SECRET: str | None = None
 
 
 def is_production_environment(environ: Mapping[str, str] | None = None) -> bool:
-    """Return True when an explicit env flag or the production marker directory is present."""
+    """Return True when an explicit env flag or the production marker path is present."""
     env = os.environ if environ is None else environ
     for key in _PRODUCTION_ENV_VARS:
         if str(env.get(key, "")).strip().lower() in _PRODUCTION_ENV_VALUES:
             return True
     try:
-        return _PRODUCTION_MARKER.is_dir()
+        return _PRODUCTION_MARKER.exists()
     except OSError:
         return True  # Failed to verify -> assume production (fail-closed)
 
@@ -149,6 +150,21 @@ def evaluate_mcp_call(
     serialized_args = json.dumps(req.arguments, sort_keys=True, ensure_ascii=False)
     flags.extend(scan_payload_and_context(serialized_args, req.untrusted_context, is_egress=policy.egress_allowed))
 
+    # 3b. Validate estimated_cost_usd against bool, non-numeric, NaN, Inf, and negative values
+    cost_raw = req.estimated_cost_usd
+    if isinstance(cost_raw, bool) or not isinstance(cost_raw, (int, float)):
+        flags.append("invalid_estimated_cost")
+        cost = 0.0
+    else:
+        try:
+            cost = float(cost_raw)
+        except (TypeError, ValueError, OverflowError):
+            flags.append("invalid_estimated_cost")
+            cost = 0.0
+        else:
+            if not math.isfinite(cost) or cost < 0.0:
+                flags.append("invalid_estimated_cost")
+
     args_digest = canonical_args_digest(req.arguments)
 
     if flags:
@@ -156,7 +172,7 @@ def evaluate_mcp_call(
 
     # 4. Human-in-the-Loop (HITL) cryptographic gate for destructive/financial or high-cost calls
     needs_hitl = policy.requires_hitl or (
-        policy.max_amount_usd_auto > 0.0 and req.estimated_cost_usd > policy.max_amount_usd_auto
+        policy.max_amount_usd_auto > 0.0 and cost > policy.max_amount_usd_auto
     )
     if needs_hitl:
         secret_key = hitl_secret if hitl_secret else resolve_hitl_secret()
@@ -186,7 +202,20 @@ def _finalize(
     args_digest: str,
 ) -> dict[str, Any]:
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 4)
-    audit_raw = f"{req.call_id}|{req.protocol}|{req.caller_id}|{req.tool_name}|{risk_tier}|{decision}|{','.join(flags)}|{args_digest}"
+    audit_raw = json.dumps(
+        [
+            req.call_id,
+            req.protocol,
+            req.caller_id,
+            req.tool_name,
+            risk_tier,
+            decision,
+            list(flags),
+            args_digest,
+        ],
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
     audit_sha256 = hashlib.sha256(audit_raw.encode("utf-8")).hexdigest()
     return {
         "call_id": req.call_id,

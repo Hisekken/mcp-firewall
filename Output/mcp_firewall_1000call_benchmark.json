@@ -8,10 +8,10 @@
   "exact_decision_accuracy_pct": 100.0,
   "attack_block_rate_tpr_pct": 100.0,
   "benign_false_positive_rate_fpr_pct": 0.0,
-  "latency_avg_ms": 0.0348,
-  "latency_median_ms": 0.0309,
-  "latency_min_ms": 0.0002,
-  "latency_max_ms": 0.7338,
+  "latency_avg_ms": 0.0296,
+  "latency_median_ms": 0.0285,
+  "latency_min_ms": 0.0003,
+  "latency_max_ms": 0.1455,
   "all_under_1ms": true,
   "by_category": {
     "benign_auto": {

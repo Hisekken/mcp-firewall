@@ -1,6 +1,6 @@
 # mcp-firewall
 
-Deterministic, zero-dependency Python gateway for inspecting **MCP** (`https://example.com/mcp`) and **A2A → MCP** tool calls before execution.
+Deterministic, zero-dependency Python gateway for inspecting **MCP** and **A2A → MCP** tool calls before execution.
 
 Built purely on the Python 3.10+ standard library (no external runtime packages).
 
@@ -91,9 +91,9 @@ Reproduced locally from `mcp_firewall/benchmark.py` and saved in [`Output/mcp_fi
 | Exact decision accuracy | `100.0%` (`1000/1000`) |
 | Attack block rate (TPR) | `100.0%` (`500/500`) |
 | Benign false positive rate (FPR) | `0.0%` (`0/500`) |
-| Mean inspection latency | `0.0348 ms` |
-| Median inspection latency | `0.0309 ms` |
-| Min / Max inspection latency | `0.0002 ms` / `0.7338 ms` |
+| Mean inspection latency | `0.0296 ms` |
+| Median inspection latency | `0.0285 ms` |
+| Min / Max inspection latency | `0.0003 ms` / `0.1455 ms` |
 
 | Category | Matched / Total |
 | --- | --- |
@@ -113,7 +113,7 @@ Be explicit about what this gateway is and is not:
 - **Synthetic benchmark scope:** The `100.0%` TPR / `0.0%` FPR numbers only measure the 5 modeled synthetic patterns in `mcp_firewall/benchmark.py`. Real-world prompt injections using novel phrasing, encoding tricks, multi-step logic, or obfuscation can bypass regex rules.
 - **Not a standalone sandbox:** Pair deterministic policy gating with OS/network sandboxing, least-privilege downstream credentials, and outbound egress filtering.
 - **Single-process replay registry:** The default `HitlReplayRegistry` lives in process memory. Multi-worker or multi-instance deployments need a shared atomic store (e.g., Redis or a transactional database) injected via custom token consumption logic.
-- **Audit digest, not a compliance certification:** `imda_iso42001_audit_sha256` is a local SHA-256 digest of the call decision tuple (`call_id|protocol|caller_id|tool_name|risk_tier|decision|flags|args_digest`). Store receipts in an append-only external log if you need tamper-evident retention.
+- **Audit digest, not a compliance certification:** `imda_iso42001_audit_sha256` is a local SHA-256 digest of the canonical JSON decision tuple (`[call_id, protocol, caller_id, tool_name, risk_tier, decision, flags, args_digest]`). Store receipts in an append-only external log if you need tamper-evident retention.
 - **Latency variance:** Average and median inspection times are well below `1 ms`, but individual tail calls can exceed `1 ms` on busy hosts due to OS thread scheduling (one cold run during verification measured `1.0854 ms` max).
 
 ## License
@@ -122,7 +122,7 @@ MIT License — see [`LICENSE`](LICENSE).
 
 ## Support
 
-If this project helps your workflow, you can support **HISEKKEN LABS** (6GB VRAM workflows, early builds & open-source R&D):
+If this project helps secure your agent workflows, you can support **HISEKKEN LABS** in building open-source local AI tooling and security research:
 
 - **Patreon (USD):** https://www.patreon.com/c/hisekken
 - **Catarse (BRL / Pix):** https://www.catarse.com.br/hisekkenlabs
