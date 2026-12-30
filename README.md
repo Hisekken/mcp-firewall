@@ -119,3 +119,8 @@ Be explicit about what this gateway is and is not:
 ## License
 
 MIT License — see [`LICENSE`](LICENSE).
+
+## Support
+
+If this project helps your workflow, you can support **HISEKKEN LABS** (6GB VRAM workflows, early builds & open-source R&D) on Patreon:
+https://www.patreon.com/c/hisekken
