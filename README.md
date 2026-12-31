@@ -116,6 +116,11 @@ Be explicit about what this gateway is and is not:
 - **Audit digest, not a compliance certification:** `imda_iso42001_audit_sha256` is a local SHA-256 digest of the canonical JSON decision tuple (`[call_id, protocol, caller_id, tool_name, risk_tier, decision, flags, args_digest]`). Store receipts in an append-only external log if you need tamper-evident retention.
 - **Latency variance:** Average and median inspection times are well below `1 ms`, but individual tail calls can exceed `1 ms` on busy hosts due to OS thread scheduling (one cold run during verification measured `1.0854 ms` max).
 
+## Related Local AI Tools (HISEKKEN Labs)
+
+- **[Agent Blackbox](https://github.com/Hisekken/Agent-blackbox)** — Zero-dependency Python firewall that repairs broken JSON, cuts silent retry loops, and compresses error tracebacks locally.
+- **[Schema Shield](https://github.com/Hisekken/Schema-shield)** — Lightweight deterministic JSON schema validator and repairer for LLM structured outputs.
+
 ## License
 
 MIT License — see [`LICENSE`](LICENSE).
