@@ -1,0 +1,16 @@
+.git
+.gitignore
+.ruff_cache
+__pycache__
+**/__pycache__
+*.py[cod]
+*.bak
+.env
+.env.*
+.DS_Store
+tests
+dashboard
+Output
+README.md
+requirements.txt
+LICENSE
